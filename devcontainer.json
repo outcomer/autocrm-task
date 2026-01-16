@@ -1,0 +1,81 @@
+{
+	"name": "Loan API System",
+	"dockerComposeFile": "./docker-compose.yml",
+	"service": "php",
+	"runServices": ["postgres", "nginx"],
+	"workspaceFolder": "/app",
+	"shutdownAction": "none",
+	"remoteUser": "www-data",
+	"forwardPorts": [80, 5432],
+	"portsAttributes": {
+		"80": {
+			"label": "Nginx",
+			"onAutoForward": "notify"
+		},
+		"5432": {
+			"label": "PostgreSQL",
+			"onAutoForward": "notify"
+		}
+	},
+	"features": {
+		"ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
+	},
+	"mounts": [
+		"source=${localEnv:HOME}/.ssh,target=/root/.ssh,readonly,type=bind"
+	],
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"ms-azuretools.vscode-docker",
+				"bmewburn.vscode-intelephense-client",
+				"felixbecker.php-debug",
+				"felixbecker.php-intellisense",
+				"emallin.phpunit",
+				"ms-vscode.makefile-tools"
+			],
+			"settings": {
+				"editor.formatOnSave": true,
+				"editor.formatOnSaveMode": "file",
+				"[php]": {
+					"editor.defaultFormatter": "bmewburn.vscode-intelephense-client",
+					"editor.formatOnSave": true
+				},
+				"[json]": {
+					"editor.defaultFormatter": "vscode.json-language-features"
+				},
+				"[markdown]": {
+					"editor.formatOnSave": false
+				},
+				"intelephense.format.enable": true,
+				"intelephense.phpdoc.useFullyQualifiedNames": false,
+				"php.validate.executablePath": "/usr/local/bin/php",
+				"terminal.integrated.defaultProfile.linux": "bash"
+			},
+			"launch": {
+				"version": "0.2.0",
+				"configurations": [
+					{
+						"name": "Listen for Xdebug",
+						"type": "php",
+						"port": 9003,
+						"pathMapping": {
+							"/app": "${workspaceFolder}"
+						}
+					},
+					{
+						"name": "Run PHPUnit tests",
+						"type": "php",
+						"request": "launch",
+						"program": "${workspaceFolder}/vendor/bin/phpunit",
+						"cwd": "${workspaceFolder}",
+						"runtimeArgs": [
+							"-d",
+							"error_reporting=-1"
+						]
+					}
+				]
+			}
+		}
+	},
+	"postCreateCommand": "git config --global --add safe.directory /app && composer install"
+}
